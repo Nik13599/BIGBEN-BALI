@@ -8,7 +8,7 @@ try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'hi
 try{
 const scene=new T.Scene();scene.background=new T.Color(0x17130f);
 const camera=new T.OrthographicCamera(-464,464,824,-824,.1,4200);camera.position.set(0,0,2400);camera.lookAt(0,0,0);
-renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
+renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.10;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 let seed=17832;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
 function hash(x,y){let v=Math.imul(x,374761393)+Math.imul(y,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295}
@@ -27,11 +27,11 @@ return {map:tex(al),bumpMap:tex(ht,false)}
 }
 const stoneMaps=materialMaps('concrete'),bronzeMaps=materialMaps('bronze'),darkMaps=materialMaps('dark');
 const M=(color,roughness,metalness,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
-const concrete=M(0xd0ccc5,.91,.02,{...stoneMaps,bumpScale:3.1}),concreteDark=M(0xaaa49a,.93,.01,{...stoneMaps,bumpScale:3.8}),bronze=M(0xe0b57f,.37,.73,{...bronzeMaps,bumpScale:1.0}),brass=M(0xf0c782,.29,.85,{...bronzeMaps,bumpScale:.55}),iron=M(0x514b43,.49,.7,{...darkMaps,bumpScale:.7}),plate=M(0x8e7c68,.72,.28,{...darkMaps,bumpScale:1.4}),gold=M(0xe4b06c,.25,.83),black=M(0x201c15,.34,.65);
+const concrete=M(0xd0ccc5,.91,.02,{...stoneMaps,bumpScale:3.1}),concreteDark=M(0xaaa49a,.93,.01,{...stoneMaps,bumpScale:3.8}),bronze=M(0xe5bd8d,.35,.74,{...bronzeMaps,bumpScale:1.0}),brass=M(0xffda9b,.26,.81,{...bronzeMaps,bumpScale:.55}),iron=M(0x514b43,.49,.7,{...darkMaps,bumpScale:.7}),plate=M(0x8e7c68,.72,.28,{...darkMaps,bumpScale:1.4}),gold=M(0xe4b06c,.25,.83),black=M(0x201c15,.34,.65);
 const env=canvas(1024,512,(c,w,h)=>{let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6f7376');g.addColorStop(.38,'#35352f');g.addColorStop(.75,'#30241c');g.addColorStop(1,'#151718');c.fillStyle=g;c.fillRect(0,0,w,h);for(const [x,y,r,col] of [[180,152,165,'rgba(255,230,190,1)'],[670,175,115,'rgba(225,229,224,.8)'],[900,310,95,'rgba(255,185,96,.9)']]){let l=c.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,col);l.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=l;c.fillRect(0,0,w,h)}});
 let et=tex(env);et.mapping=T.EquirectangularReflectionMapping;const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(et).texture;et.dispose();pm.dispose();
 scene.add(new T.HemisphereLight(0xffefd9,0x64513d,1.35));
-let key=new T.DirectionalLight(0xffe6c6,2.4);key.position.set(-660,900,1200);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-720,right:720,top:1100,bottom:-1100,near:1,far:3000});key.shadow.normalBias=.7;key.shadow.bias=-.0002;scene.add(key);
+let key=new T.DirectionalLight(0xffe6c6,2.8);key.position.set(-660,900,1200);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-720,right:720,top:1100,bottom:-1100,near:1,far:3000});key.shadow.normalBias=.7;key.shadow.bias=-.0002;scene.add(key);
 const fill=new T.DirectionalLight(0xe3e9ee,1.05);fill.position.set(800,150,900);scene.add(fill);
 function xyz(x,y,z){return new T.Vector3(x-464,824-y,z)}
 function mesh(g,m,x,y,z,shadow=true){const o=new T.Mesh(g,m);o.position.copy(xyz(x,y,z));o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
@@ -74,6 +74,16 @@ const glare=canvas(1024,1024,(c,w,h)=>{let g=c.createLinearGradient(0,0,w,h);g.a
 let glass=new T.MeshBasicMaterial({map:tex(glare),transparent:true,opacity:.8,depthWrite:false});let glassDisc=mesh(new T.CircleGeometry(301,160),glass,464,552,80,false);glassDisc.renderOrder=10;
 function hand(length,width,z,material){let s=new T.Shape();s.moveTo(-width*.55,-23);s.lineTo(-width,-7);s.lineTo(-width*.70,35);s.lineTo(-width*.25,length*.76);s.lineTo(0,length);s.lineTo(width*.25,length*.76);s.lineTo(width*.70,35);s.lineTo(width,-7);s.lineTo(width*.55,-23);s.closePath();return mesh(new T.ExtrudeGeometry(s,{depth:2.4,bevelEnabled:true,bevelSize:.8,bevelThickness:.7,bevelSegments:2}),material,464,552,z)}
 const hands=[hand(171,11,62,black),hand(267,7,68,black),hand(278,1.5,73,bronze)];disc(464,552,14,5,76,black);ring(464,552,11,1.5,79,brass);disc(464,552,5,3,80,brass);
+// Raised leaded-glass ribs are solid curved metal, not printed lines.
+function tube(points,r,material){let c=new T.CatmullRomCurve3(points.map(([x,y,z])=>xyz(x,y,z)));let o=new T.Mesh(new T.TubeGeometry(c,48,r,8,false),material);o.castShadow=false;o.receiveShadow=true;scene.add(o);return o}
+for(let i=0;i<12;i++){let a=i*Math.PI/6,pts=[];for(let j=0;j<=32;j++){let t=j/32,r=15+190*Math.sin(Math.PI*t),b=a+.17*Math.sin(2*Math.PI*t);pts.push([464+Math.sin(b)*r,552-Math.cos(b)*r,56.2])}tube(pts,.6,bronze)}
+ring(464,552,203,1.15,57,bronze);ring(464,552,211,.65,57,brass);
+ring(464,552,337,1.5,46,brass);ring(464,552,324,1.3,55,brass);ring(464,552,316,.9,53,bronze);
+for(let i=0;i<48;i++){let a=i*Math.PI/24,x=464+Math.sin(a)*338,y=552-Math.cos(a)*338;let o=disc(x,y,1.7,1.5,45,bronze);o.castShadow=false}
+function leafRelief(x,y,sx,sy){const outline=new T.Shape();outline.moveTo(0,0);outline.bezierCurveTo(8,8,22,17,28,34);outline.bezierCurveTo(12,31,-1,18,0,0);const g=new T.ExtrudeGeometry(outline,{depth:2,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:2,curveSegments:9});let o=mesh(g,bronze,x,y,39);o.scale.set(sx,sy,1);o.rotation.z=0;return o}
+for(let [x,y,side] of [[112,292,1],[816,292,-1],[112,813,1],[816,813,-1]]){for(let i=0;i<3;i++){let yy=y+i*21;leafRelief(x,yy,side*.85,.8);tube([[x,yy,40],[x+side*9,yy-8,43],[x+side*23,yy-22,41]],.75,brass)}tube([[x,y-75+75,39],[x-side*7,y+16,40],[x-side*3,y+43,41],[x+side*12,y+62,42]],1.8,bronze)}
+// Recessed casting seams and countersunk anchor bolts in the stone uprights.
+for(let x of [38,890])for(let y of [54,179,245,431,615,833,946,1090,1310,1423,1582]){disc(x,y,6,1.5,33,concreteDark);disc(x,y,3.8,2,35,iron);let o=box(x-2.6,y-.55,5.2,1.1,.7,36.3,black,false)}
 // Mechanical fasteners, mounting lugs, solid cast decorative rosettes.
 for(let i=0;i<24;i++){let a=i*Math.PI/12;disc(464+Math.sin(a)*332,552-Math.cos(a)*332,2.9,2,47,brass)}
 for(let [x,y] of [[114,253],[814,253],[114,849],[814,849]]){disc(x,y,26,8,36,bronze);ring(x,y,21,2.5,44,brass);disc(x,y,16,3,45,iron);for(let i=0;i<10;i++){let a=i*Math.PI/5;let o=sphere(x+Math.sin(a)*11,y+Math.cos(a)*11,48,4.4,bronze);o.scale.set(.7,1.3,.55);o.rotation.z=a}sphere(x,y,50,5,brass)}
@@ -91,8 +101,8 @@ for(let y of [10,884,1377]){spray(145,y,200);spray(783,y,200)}for(let i=0;i<leaf
 const canvasEl=renderer.domElement;canvasEl.id='materialScene';canvasEl.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';stage.insertBefore(canvasEl,stage.querySelector('svg'));
 function size(){let r=stage.getBoundingClientRect();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2.5,2160/Math.max(1,r.width),3840/Math.max(1,r.height)));renderer.setSize(r.width,r.height,false);renderer.shadowMap.needsUpdate=true}
 new ResizeObserver(size).observe(stage);size();
-let last=0;function loop(now){if(now-last>=50){last=now;for(let [i,id] of ['hour','minute','second'].entries()){let t=document.getElementById(id).getAttribute('transform')||'rotate(0)';let a=parseFloat(t.slice(7));hands[i].rotation.z=-a*Math.PI/180}lampMat.emissiveIntensity=2.3+.38*Math.sin(now*.0018);renderer.render(scene,camera)}requestAnimationFrame(loop)}
+let last=0,lastShadow=0,running=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;function loop(now){if(!running)return;if(now-last>=50){if(now-lastShadow>1000){renderer.shadowMap.needsUpdate=true;lastShadow=now;}last=now;for(let [i,id] of ['hour','minute','second'].entries()){let t=document.getElementById(id).getAttribute('transform')||'rotate(0)';let a=parseFloat(t.slice(7));hands[i].rotation.z=-a*Math.PI/180}lampMat.emissiveIntensity=2.3+.38*Math.sin(now*.0018);renderer.render(scene,camera)}requestAnimationFrame(loop)}
 renderer.render(scene,camera);stage.classList.add('material3d');stage.dataset.materialScene='ready';requestAnimationFrame(loop);
-canvasEl.addEventListener('webglcontextlost',()=>{stage.classList.remove('material3d');canvasEl.style.display='none'});
+canvasEl.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;stage.classList.remove('material3d');canvasEl.style.display='none';if(window.baliFacadeFallback)window.baliFacadeFallback()});
 }catch(e){console.error('BALI material scene',e);stage.classList.remove('material3d');renderer.dispose();renderer.domElement.remove()}
 })();
