@@ -24,3 +24,7 @@
 - `facade.html` — отдельная фронтальная композиция 9:16 без крыши и окружающего тропического фона, с увеличенным циферблатом, живым календарём, датой и отсчётом до Нового года.
 - Демо: https://bigben-bali-preview.kolyaselekh.workers.dev/facade.html
 - Оба файла автономные. Во второй версии используются фрагменты исходной фотореалистичной архитектуры и динамические SVG/Canvas-слои, а не полноценная 3D-модель.
+
+## LED Facade — material edition
+
+`facade.html` uses revised cast-concrete microstructure, aged bronze, a machined annular bezel, satin enamel dial with upright Roman numerals and beveled 3D hands. Orthographic camera and SVG overlay keep a circular dial and all calendar/countdown content visible at aspect ratios from 9:16 to approximately 0.621:1; wider portrait installations receive extra stone at the sides in WebGL. The original raster/SVG fallback remains 9:16. `index.html` remains the original tropical installation. The existing Minsk clock, calendar and New Year show are unchanged. Physical LED color/brightness and GPU performance still need on-site verification.
